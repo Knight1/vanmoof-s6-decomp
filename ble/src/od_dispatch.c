@@ -16,7 +16,7 @@
  *
  *   od 0x145 (write) od_cmd_play_sound   @ 0x6c574
  *   od 0x100 (write) od_cmd_elock_set    @ 0x6c6de
- *   od 0x112-0x115 (read) od_cmd_config_read @ 0x6d530
+ *   od 0x113-0x115 (read) od_cmd_config_read @ 0x6d530 (0x112 has no handler)
  *   od 0x10a (via thunk 0x6c6aa) od_cmd_notify_u8 @ 0x27144
  *
  * Behaviour-oriented reconstruction from Ghidra (image base 0xC000, Cortex-M4F);

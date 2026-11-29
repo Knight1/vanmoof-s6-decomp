@@ -837,3 +837,76 @@ int32_t elock_cmd_power(void *sh, int argc, char **argv)
 /* elock_cmd_reset -- 0x32d78 : `elock reset` */
 int32_t elock_cmd_reset(void *sh, int argc, char **argv)
 { (void)argc; (void)argv; shell_print(sh, "elock reset"); elock_hw_reset(); return 0; }
+
+/* ---- modem info (query via modem_dtc.c, dump the cached fields) ---------- */
+extern int  modem_get_info(void *out);      /* 0x2dcb8 */
+extern char g_modem_sip_version[];          /* 0x20013344 */
+extern char g_modem_imei[];                 /* 0x20013318 */
+extern char g_modem_imsi[];                 /* 0x20013306 */
+extern char g_modem_iccid[];                /* 0x2001332a */
+
+/* shell_cmd_modem_info -- 0x2dcfc : `modem info` -> query the nRF91x1 and dump
+ * SiP version / IMEI / IMSI / ICCID (or an error if the query fails). */
+int shell_cmd_modem_info(void *sh)
+{
+    int rc = modem_get_info(NULL);
+    if (rc < 0) {
+        shell_error(sh, "Unable to get modem info\n");
+        return rc;
+    }
+    shell_print(sh, "SiP Version: %s\n", g_modem_sip_version);
+    shell_print(sh, "IMEI: %s\n",  g_modem_imei);
+    shell_print(sh, "IMSI: %s\n",  g_modem_imsi);
+    shell_print(sh, "ICCID: %s\n", g_modem_iccid);
+    return 0;
+}
+
+/* ---- internal CAN termination + modem version (SSP2 request + sem) ------- */
+extern void  aem_log_v(void *mod, uint32_t id, const void *pkg, int z);  /* 0x364f0 */
+extern void  can_od_write(void *obj, int kind, int val);                 /* 0x6ce4c */
+extern void *ssp2_msg_alloc(unsigned pool, uint16_t topic, uint8_t type, uint8_t qos); /* 0x77cfc */
+extern int   app_node_submit(void *msg);                                 /* 0x55564 */
+extern int   k_sem_take(void *sem, uint32_t ign, uint32_t t_lo, uint32_t t_hi); /* 0x63330 */
+extern uint8_t g_log_can_term[];      /* 0x2000322c */
+extern uint8_t g_can_term_configured; /* 0x20013303 */
+extern uint8_t g_can_term_od_obj[];   /* 0x7b894: CAN OD object descriptor */
+extern void   *g_modem_ver_sem;       /* 0x200038cc */
+extern char    g_modem_version[];     /* 0x20013360 */
+
+/* can_termination_set -- 0x2db10 : set the internal CAN-bus termination on/off,
+ * cache the setting (g_can_term_configured) and push it over the CAN OD. */
+void can_termination_set(int on)
+{
+    if ((g_log_can_term[0] & 7) > 2) {
+        struct { uint32_t hdr; const char *fmt; const char *arg; uint16_t flags; } pkg;
+        pkg.hdr   = 0x01000003;
+        pkg.fmt   = "Interncal CAN terminated %s";   /* OEM spelling preserved */
+        pkg.arg   = on ? "enabled" : "disabled";
+        pkg.flags = 0x200;
+        aem_log_v(g_log_can_term, 0x1cc0, &pkg, 0);
+    }
+    g_can_term_configured = 1;
+    can_od_write(g_can_term_od_obj, 2, on);
+}
+
+/* shell_cmd_can_term -- 0x2dbb0 : `can_term on|off` -> internal CAN termination.
+ * (Ghidra triage name shell_cmd_dtc is a misnomer; the strings say "can_term".) */
+int32_t shell_cmd_can_term(void *sh, int argc, char **argv)
+{
+    (void)sh; (void)argc;
+    can_termination_set(dtc_pattern_match(argv[0], S_ON) == 0);
+    return 0;
+}
+
+/* shell_cmd_modem_version -- 0x2dc64 : `modem version` -> request topic 0x1003,
+ * wait ~3.3 s on the reply semaphore, then print the version (or time out). */
+int32_t shell_cmd_modem_version(void *sh)
+{
+    app_node_submit(ssp2_msg_alloc(0, 0x1003, 4, 0));   /* GET modem version */
+    if (k_sem_take(g_modem_ver_sem, 0, 0xccd, 0) == 0) {
+        shell_print(sh, "Version: %s\n", g_modem_version);
+        return 0;
+    }
+    shell_error(sh, "Unable to get modem version\n");
+    return -116;   /* 0xffffff8c */
+}

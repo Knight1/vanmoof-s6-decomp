@@ -124,6 +124,7 @@ extern uint8_t g_log_sm_standby_run[];     /* DAT_00029ae0                      
 extern uint8_t g_log_sm_discharge[];       /* DAT_00029ce4                      */
 extern uint8_t g_log_sm_discharge_wakeup[];/* DAT_00029dcc                      */
 extern uint8_t g_log_sm_update[];          /* DAT_00029f40                      */
+extern uint8_t g_log_sm_charge_exit[];     /* DAT_0002334c (shared by the _2 twins) */
 
 /* Forward declarations of intra-unit functions. */
 void ps_power_state_publish(void);
@@ -358,6 +359,42 @@ void ps_state_run_reschedule(void *sm, uint32_t r1)
 {
     if ((g_log_sm_reschedule[0] & 7) != 0) {
         aem_raise(g_log_sm_reschedule, 1, (void *)0 /* DAT_00029890 */);
+        r1 = 0;   /* OEM picks up extraout_r1 here */
+    }
+    aem_sm_post_event(sm, r1, 0x8000, 0);
+}
+
+/* -------------------------------------------------------------------------
+ * ps_state_entry_log_only_2  --  0x29a58
+ *
+ * Log-only entry action for the charge-exit state: trace "ps_charge_exit: Exit
+ * charge state" then mark the event handled.  Twin of ps_state_entry_log_only
+ * with its own log module + strings (and an arg-block first field of 3, not the
+ * usual AEM_LOG_INFO, per the OEM).
+ * ------------------------------------------------------------------------- */
+void ps_state_entry_log_only_2(void *sm)
+{
+    if (aem_info_enabled(g_log_sm_charge_exit)) {
+        struct { uint32_t fmt; const char *tag; const char *mod; } a;
+        a.fmt = 3;                        /* OEM local_20 = 3 */
+        a.tag = "%s: Exit charge state";
+        a.mod = "ps_charge_exit";
+        aem_sm_log_b(g_log_sm_charge_exit, AEM_LOG_INFO, &a);
+    }
+    aem_sm_set_handled(sm);
+}
+
+/* -------------------------------------------------------------------------
+ * ps_state_run_reschedule_2  --  0x29fc0
+ *
+ * Run action for the charge-fault path: if the log level is non-zero, raise a
+ * level-1 "Fault detected during charging" trace, then re-post event 0x8000 to
+ * keep the state's periodic work running.  Twin of ps_state_run_reschedule.
+ * ------------------------------------------------------------------------- */
+void ps_state_run_reschedule_2(void *sm, uint32_t r1)
+{
+    if ((g_log_sm_charge_exit[0] & 7) != 0) {
+        aem_raise(g_log_sm_charge_exit, 1, (void *)"Fault detected during charging");
         r1 = 0;   /* OEM picks up extraout_r1 here */
     }
     aem_sm_post_event(sm, r1, 0x8000, 0);

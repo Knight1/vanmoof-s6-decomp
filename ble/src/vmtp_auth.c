@@ -84,12 +84,12 @@ extern void mem_copy_bounded(void *dst, const void *src, unsigned n); /* 0x7b26a
  *   'i' subject id   -> SES_SUBJECT (+0x00, u64: id at +0x04, "id: %lld")
  *   'b' body blob    -> SES_PUBINFO (+0x08, <=16 B; published over OD)
  *   'e' validity     -> +0x18 (expiry; checked against synced system time)
- *   'r' ROLE byte    -> SES_CERT_ROLE (+0x20) — the certificate's authorisation
+ *   'r' ROLE byte    -> SES_CERT_ROLE (+0x20) - the certificate's authorisation
  *                       role, logged as "role: 0x%02X" and emitted on the app
- *                       event bus (chan 4 / id 0xff03). A single opaque byte:
- *                       the ble ECU does NOT enumerate or gate on it — the value
- *                       is assigned by VanMoof's cert authority and enforced
- *                       app/cloud-side; the firmware only reports it.
+ *                       event bus (chan 4 / id 0xff03). Stored raw; the broker
+ *                       client then selects the topic ACL by (role & 0xfc)
+ *                       (role table @0x7f15c) and a link-security requirement
+ *                       by (role & 3). See vmtp.h and docs/topics.md.
  *   'o' owner id     -> +0x22 (<=0x24 B) and SES_ID_IS_OWNER (+0x21) = 1
  *   'u' user id      -> +0x22 (<=0x10 B) and SES_ID_IS_OWNER (+0x21) = 0
  *   'p' public key   -> SES_KEYCTX (+0x46, <=0x20 B; verifies the challenge sig)
@@ -235,7 +235,7 @@ int vmtp_auth_record_handler(struct vmtp_conn *conn, uint8_t *session,
         uint8_t rd[72];
 
         gpio_pulse(0x148, 0);
-        thunk_record_reader_init(rd, 3, REC_PAYLOAD(rec), REC_LEN(rec));
+        thunk_record_reader_init(rd, 3, REC_PAYLOAD(rec), REC_LEN(rec), 1);
 
         if (SES_AUTH_ROLE(session) == SES_ROLE_OK) {
             if (record_get_field2(rd, &sig) == 0) {

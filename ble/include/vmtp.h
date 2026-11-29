@@ -66,17 +66,20 @@ extern vm_log_module auth_cert_log;            /* "auth_certificate_validator" 0
 #define SES_ID(s)           (*(uint32_t *)((s) + 0x04)) /* 'i' cert id     */
 #define SES_PUBINFO(s)      ((s) + 0x08)                /* 'b' body, 16 B; published over OD */
 #define SES_VALIDITY(s)     ((s) + 0x18)                /* 'e' validity/expiry, 8 B */
-/* +0x20: the CERTIFICATE ROLE — the VanMoof "ble-role-N" number parsed from the
+/* +0x20: the CERTIFICATE ROLE - the VanMoof "ble-role-N" number parsed from the
  * cert 'r' tag. Logged "user authenticated with certificate (... role: 0x%02X)"
- * and emitted on the app event bus (chan 4 / id 0xff03). The ble ECU derives and
- * reports the number but does NOT gate on it — enforcement is app/cloud-side (on
- * S5 it was the per-role MQTT ACL), so there is no role→permission table here.
- * Known role numbers (shared VanMoof cert authority; see the S5
- * `main/docs/mqtt-bus.md` / `mqtt-topics.md`):                                   */
-#define VM_ROLE_OWNER   7    /* full control (settings/update/lock/ride/power/findmy) */
-#define VM_ROLE_SHARED  11   /* shared bike: safe settings subset + lock/ride/power   */
-/* 17 / 22 / 55 / 66 = privileged/internal (service, theft-recovery, factory/dev;
- * exact per-number privileges not fully pinned even in the S5 analysis).         */
+ * and emitted on the app event bus (chan 4 / id 0xff03). The broker gates on
+ * it: after login the BLE/USB client up-handler (0x552f8) looks up (role & 0xfc)
+ * in the role table @0x7f15c (u32 count 7, then {class, acl entries, count}) and
+ * checks every message with acl_check (0x776d4); no match logs "role not
+ * defined %d" and every topic is refused. (role & 3) adds a link-security
+ * requirement. Classes: 0x04 Owner, 0x08 Guest, 0x10 Bike Doctor, 0x50
+ * provisioning, 0x20/0x30/0x40 allow_all. Full tables: docs/topics.md.        */
+#define VM_ROLE_OWNER   7    /* class 0x04: ACL @0x80b3c, 104 entries */
+#define VM_ROLE_SHARED  11   /* class 0x08: ACL @0x809b0, 99 entries  */
+/* 0x11 Bike Doctor -> class 0x10 (ACL @0x807f8); 0x42 R&D -> class 0x40
+ * (allow_all); 0x16 Bike Hunter and 0x37 QA -> classes 0x14 / 0x34, which have
+ * no table, so every topic is refused for them.                                 */
 #define SES_CERT_ROLE(s)    ((s)[0x20])
 #define SES_ROLE_SRC(s)     SES_CERT_ROLE(s)            /* legacy alias */
 #define SES_ID_IS_OWNER(s)  ((s)[0x21])                 /* 1='o' owner id / 0='u' user id @ +0x22 */

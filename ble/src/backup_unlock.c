@@ -45,7 +45,7 @@ extern void vm_log_emit_code(uint32_t a0, const char *fmt,
 /* on-flash / record codec + OD helpers (vendor) */
 extern uint32_t record_blob_pack(uint32_t ctx, int *err, void *cb, uint32_t a3,
                                   uint32_t a4, uint32_t a5, void *cb2);  /* 0x6f4d8 */
-extern int  record_field_get(uint32_t ctx, const char *key, uint32_t blob); /* 0x7b438 */
+extern int  ble_strncmp(const void *a, const void *b, unsigned n);          /* 0x7b438 */
 extern int  backup_code_len_query(void);                                   /* 0x6d47c */
 extern int  backup_unlock_persist(const char *key);                        /* 0x38334 */
 extern void od_set_notify(uint32_t obj, uint32_t a1, int a2, void *src,
@@ -54,6 +54,9 @@ extern void od_set_notify(uint32_t obj, uint32_t a1, int a2, void *src,
 /* Application Event Manager (vendor) */
 extern void *aem_event_alloc(int chan, uint16_t id, int a2, int a3, void *src);/* 0x77cfc */
 extern void  aem_event_submit(void *ev);                                  /* 0x55564 */
+
+/* audio player (other module) */
+extern void  audio_play(const char *path, int volume, int loops);
 
 /* ------------------------------------------------------------------ *
  * OEM globals (RAM/flash literal-pool targets).
@@ -88,6 +91,7 @@ static const char S_CODE_NL[]   = "Backup unlock code: %d, len: %d\n";   /* 0x85
 static const char S_CODE[]      = "Backup unlock code: %d, len: %d";     /* 0x85404 */
 static const char S_VERIFY_FAIL[] = "backup_unlock_verify failed, aborting"; /* 0x85424 */
 static const char S_SAVE_FAIL[] = "backup_unlock save failed";          /* 0x8544a */
+static const char S_SND_SETTING[] = "/audio/12_setting.wav";            /* 0x81446 */
 
 /* The OEM gates a level-1 log when the module's low-3-bit level is nonzero
  * after masking ((*mod << 0x1d) != 0  <=> (*mod & 7) != 0), and a level-3 log
@@ -195,7 +199,8 @@ void backup_unlock_publish_event(const uint8_t *req, uint32_t a1, uint32_t paylo
  * backup_unlock_verify @ 0x316e4
  * Verify a presented unlock code against the stored record.
  *   - pack the inbound record (record_blob_pack); abort (-2) if it errored.
- *   - look up the "backup_unlock" field; -22 (EINVAL) if absent.
+ *   - strncmp (0x7b438) the packed record against the "backup_unlock" key;
+ *     -22 (EINVAL) on a match.
  *   - hand the 8-byte field to the caller's compare callback; on a positive
  *     match, optionally log "Backup unlock code: %d, len: %d" at level 3.
  * Returns 0 on success (or no-match handled by callback), negative on error.
@@ -213,9 +218,11 @@ int backup_unlock_verify(uint32_t ctx, uint32_t a1, int (*cb)(uint32_t, uint32_t
     if (err != 0)
         return -2;
 
-    rc = record_field_get(ctx, S_MODULE, packed);
+    /* compare the packed record's leading bytes against the module key;
+     * a match (strncmp == 0) is rejected. */
+    rc = ble_strncmp((const void *)(uintptr_t)ctx, S_MODULE, packed);
     if (rc == 0)
-        return -0x16;                       /* -22 EINVAL: no such field */
+        return -0x16;                       /* -22 EINVAL */
 
     rc = ((int (*)(int, uint32_t *, int))cb)(field_arg, code, 8);
     if (rc < 0)
@@ -273,4 +280,19 @@ int backup_unlock_store_code(uint32_t code, uint32_t a1, uint32_t a2, uint32_t a
             vm_log_emit_str(&bu_log, 1, S_SAVE_FAIL, BU_LOG_SHIFTED(&bu_log), a3);
     }
     return len;
+}
+
+/* ------------------------------------------------------------------ *
+ * od_set_unlock_code @ 0x317cc   (lock/setting/code, od 0x162 SET)
+ * The OD write side of the backup-unlock code: store the presented 32-bit code
+ * and, on success, echo the code-set state (backup_unlock_publish_event) and
+ * play the setting-confirmation sound. The GET side is backup_unlock_publish_event
+ * itself, which reveals only whether a code is set (0xffff / 0), never the code.
+ * ------------------------------------------------------------------ */
+void od_set_unlock_code(const uint8_t *req)
+{
+    if (backup_unlock_store_code(*(const uint32_t *)(req + 5), 0, 0, 0) == 0) {
+        backup_unlock_publish_event(req, 0, 0);
+        audio_play(S_SND_SETTING, 0xd, 1);
+    }
 }

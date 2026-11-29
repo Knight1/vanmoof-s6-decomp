@@ -86,8 +86,6 @@ extern void  FUN_0007aad4(void *obj);
 extern void  FUN_0006c7f6(int engage);
 /* True if the e-lock peripheral is physically present.         (module) */
 extern int   elock_is_present(void);
-/* Permission/auth check: verify caller may stage firmware.     0x3cfc8
- * (key, scratch[268]) -> 0 if permitted.                               */
 /* fs_path_exists: fs_stat(path, scratch); 0 if the path exists.        0x3cfc8 */
 extern int   fs_path_exists(const char *path, void *scratch);
 
@@ -113,8 +111,8 @@ static const char DIAG_FMT_S[]        = "%s";              /* 0x90dac */
 /* firmware.pak header magic (MCUboot image magic, little-endian 0x96f3b83d). */
 #define FW_PAK_MAGIC  0x96f3b83du
 
-/* Firmware .pak path that fw_update_in_progress stats, OEM DAT_0002ff2c.      */
-extern const char *FW_PAK_PATH_CHECK;   /* 0x2ff2c -> "/fs/firmware.pak" */
+/* Update marker path that fw_update_in_progress stats, OEM DAT_0002ff2c.      */
+extern const char *FW_PAK_PATH_CHECK;   /* 0x2ff2c -> 0x8476f "/fs/_update" */
 
 /* Logger context handle, OEM DAT_0002ffc8.                                   */
 extern void *g_vmtp_logger;        /* DAT_0002ffc8 */
@@ -150,12 +148,12 @@ extern const char *g_diag_src;     /* DAT_0002f6d0 -> "/fs/firmware.pak" tail */
 
 /* ============================================================================
  *  fw_update_in_progress @ 0x2ff14
- *  NOT a permission/auth gate — it is a filesystem stat: returns true (1) iff
- *  the firmware .pak path already exists (an update is already staged), using a
- *  268-byte fs_stat scratch on the stack. (fs_path_exists 0x3cfc8 emits
+ *  NOT a permission/auth gate - it is a filesystem stat: returns true (1) iff
+ *  "/fs/_update" (0x8476f) exists, i.e. an update is already in progress, using
+ *  a 268-byte fs_stat scratch on the stack. (fs_path_exists 0x3cfc8 emits
  *  "invalid file or dir name" / "mount point not found" / "failed get file or
- *  dir stat".) There is NO cert-role/ACL check anywhere in the ble command path;
- *  authorization by role is cloud-side (AWS-IoT policy via the modem).
+ *  dir stat".) Role-based authorization happens earlier, in the SSP2 broker
+ *  client: the cert role selects a per-topic ACL (see docs/topics.md).
  * ==========================================================================*/
 int fw_update_in_progress(void)
 {
@@ -168,8 +166,9 @@ int fw_update_in_progress(void)
  *  Command "firmware": stage/commit the downloaded firmware bundle. The frame
  *  carries a sub-opcode byte at +5 and an up-to-8-byte name at +8 that must
  *  equal the literal "firmware". Sub-opcodes:
- *     1 = begin update: permission-gated; on success copies the staging path
- *         "/fs/firmware.pak~" and answers with status 0x10. On deny: status is
+ *     1 = begin update: refused while fw_update_in_progress(); on success
+ *         copies the staging path "/fs/firmware.pak~" and answers with status
+ *         0x10. On deny: status is
  *         left and an "update in progress" / "command not allowed" log emitted.
  *     4 = commit:   copies the live path "/fs/firmware.pak" and answers 0x11.
  *     0 = query/ack: answers with whatever status is already in the frame.
@@ -205,8 +204,8 @@ void vmtp_cmd_firmware(uint8_t *frame)
         FUN_0007b3dc(name, FW_PAK_STAGE_PATH); /* op4 commit -> staging path (0x2ffd4) */
         status = 0x11;
         break;
-    case 0: /* query / ack — echo current status */
-        status = *(uint16_t *)(frame + 6);
+    case 0: /* query / ack — OEM writes back the op byte (0) as the status */
+        status = frame[5];
         break;
     default:
         if ((*(uint32_t *)g_vmtp_logger & 7) != 0)
