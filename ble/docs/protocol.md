@@ -1,5 +1,12 @@
 # ble — BLE / app protocol
 
+> **Update:** the phone protocol is SSP2 (type, topic, CBOR payload, CRC-16)
+> over one GATT characteristic, routed by the ble broker with a per-role topic
+> ACL. See [`topics.md`](topics.md) for the transport, roles, ACLs, every topic
+> and `ble/message`. The `com.vanmoof.app:*` identifiers below are NFC (NDEF)
+> record types used by the NFC tag/command path, not GATT characteristics. The
+> auth-flow hypothesis below is superseded.
+
 > The `com.vanmoof.app` GATT auth/command protocol and `vmtp` transport, as far
 > as host-level strings reveal. Fill in characteristic UUIDs, payload framing,
 > and the crypto from Ghidra.

@@ -14,17 +14,125 @@
   "vendor": "Zephyr / SoftDevice Controller / Apple FMNA lib / crypto / libc \u2014 deferred"
  },
  "counts": {
-  "named_total": 122,
-  "app": 100,
-  "glue": 18,
-  "vendor": 4
+  "named_total": 247,
+  "app": 215,
+  "glue": 24,
+  "vendor": 8
  },
  "reconstructed_to_c": [
   "vmtp_auth_record_handler",
   "vmtp_auth_cert_extract",
   "vmtp_auth_signature_verify",
   "vmtp_can_init",
-  "vmtp_zephyr_can_tx_done"
+  "vmtp_zephyr_can_tx_done",
+  "acl_check",
+  "ssp2_client_up_handler",
+  "ssp2_client_down_handler",
+  "ssp2_publish_security",
+  "ssp2_security_reached",
+  "ssp2_client_drop_owned",
+  "ssp2_client_drop_subs",
+  "app_node_dispatch",
+  "app_node_attach",
+  "app_node_detach",
+  "ssp2_topic_to_index",
+  "ssp2_index_to_topic",
+  "ssp2_broker_recv",
+  "ssp2_broker_thread",
+  "ssp2_broker_client_index",
+  "ssp2_broker_deliver",
+  "ssp2_broker_drop_client",
+  "ssp2_broker_drop_notify",
+  "ssp2_broker_set_subscription",
+  "ssp2_broker_forward_to_peers",
+  "ssp2_broker_sync_ack",
+  "od_get_alarm_enabled",
+  "od_set_alarm_enabled",
+  "od_get_alarm_sensitivity",
+  "od_set_alarm_sensitivity",
+  "od_get_alarm_event",
+  "od_get_alarm_stolen",
+  "od_set_alarm_stolen",
+  "od_set_alarm_snooze",
+  "od_get_fmna_version",
+  "od_get_fmna_state",
+  "od_get_fmna_enabled",
+  "od_set_fmna_enabled",
+  "od_set_fmna_factory_reset",
+  "od_get_fmna_feature_enabled",
+  "od_set_fmna_feature_enabled",
+  "fmna_set_enabled",
+  "fmna_factory_reset",
+  "od_battery_info_request",
+  "od_get_battery_app_soc",
+  "od_get_battery_max_charge_soc",
+  "od_set_battery_max_charge_soc",
+  "od_charger_info_request",
+  "od_set_dtc",
+  "od_get_dtc_list",
+  "od_query_dtc",
+  "od_clear_dtc",
+  "dtc_publish_one",
+  "od_get_anim_colors",
+  "od_set_anim_colors",
+  "od_set_anim_handlebar",
+  "od_set_unlock_code",
+  "od_get_ride_assist",
+  "od_set_ride_assist",
+  "od_get_range_params",
+  "od_set_range_params",
+  "od_get_ambient_light",
+  "od_get_ambient_temp",
+  "od_get_elock_state",
+  "od_get_lock_state",
+  "od_set_lock_state",
+  "od_get_bell",
+  "od_set_bell",
+  "od_get_light_state",
+  "od_get_light_mode",
+  "od_set_light_mode",
+  "od_get_light_thresholds",
+  "od_set_light_thresholds",
+  "od_get_fmna_provisioning",
+  "od_set_fmna_provisioning",
+  "od_set_factory_reset",
+  "od_set_welcome",
+  "od_set_ftp_command",
+  "od_set_ftp_data",
+  "od_set_ble_log",
+  "vmtp_can_rx_thread",
+  "vmtp_can_od_rx",
+  "vmtp_can_od_slot_alloc",
+  "vmtp_can_od_slot_fail",
+  "vmtp_can_od_tx",
+  "vmtp_can_od_tick",
+  "vm_can_od_send",
+  "batt_od_rx_status",
+  "batt_od_rx_pack",
+  "batt_od_rx_cell",
+  "batt_od_rx_health",
+  "batt_od_rx_lifetime",
+  "batt_od_rx_0x223",
+  "batt_od_rx_0x225",
+  "charger_od_rx_0x241",
+  "handlebar_button_rx",
+  "batt_od_rx_status_a",
+  "batt_od_rx_status_b",
+  "charger_od_rx_status",
+  "device_serial_store",
+  "light_state_refresh",
+  "light_mode_set",
+  "light_auto_update",
+  "light_sync_enable_set",
+  "frontlight_od_rx_refresh",
+  "ps_state_entry_log_only_2",
+  "ps_state_run_reschedule_2",
+  "shell_cmd_modem_info",
+  "shell_cmd_can_term",
+  "can_termination_set",
+  "shell_cmd_modem_version",
+  "ble_gatt_notify_send",
+  "fw_update_in_progress"
  ],
  "functions": [
   {
@@ -48,8 +156,8 @@
    "name": "ble_gatt_notify_send",
    "classification": "app",
    "subsystem": "auth-ble-vmtp",
-   "recon_priority": "medium",
-   "role": "GATT notification sender used by the auth/command service to push response payloads (status/challenge/command results) to the connected phone; thin VanMoof wrapper over the Zephyr bt_gatt notify API."
+   "recon_priority": "done",
+   "role": "VMTP-over-GATT notify pump: size to ATT MTU-3, peek TX ring, bt_gatt_notify, commit/rollback. Reconstructed ble/src/ble_gatt.c."
   },
   {
    "addr": "0x25c20",
@@ -581,19 +689,19 @@
   },
   {
    "addr": "0x2dbb0",
-   "name": "shell_cmd_dtc",
+   "name": "shell_cmd_can_term",
    "classification": "app",
-   "subsystem": "modem-dtc-device",
-   "recon_priority": "medium",
-   "role": "DTC shell command dispatcher (list/save/clear active DTCs); uses dtc_pattern_match. Needs disassemble+create_function before C recon."
+   "subsystem": "shell",
+   "recon_priority": "done",
+   "role": "`can_term on|off` shell command: internal CAN-bus termination via can_termination_set. (Was mislabeled shell_cmd_dtc.) Reconstructed ble/src/shell_cmds.c."
   },
   {
    "addr": "0x2dc64",
    "name": "shell_cmd_modem_version",
    "classification": "app",
    "subsystem": "modem-dtc-device",
-   "recon_priority": "medium",
-   "role": "'modem version' shell command: fetches modem info and prints 'SiP Version: %s'. Needs disassemble+create_function before C recon."
+   "recon_priority": "done",
+   "role": "`modem version` shell command: SSP2 GET topic 0x1003, wait ~3.3s on reply semaphore, print 'Version: %s' or timeout (-116). Reconstructed ble/src/shell_cmds.c."
   },
   {
    "addr": "0x2dcb8",
@@ -658,11 +766,11 @@
   },
   {
    "addr": "0x2ff14",
-   "name": "vmtp_cmd_permission_check",
+   "name": "fw_update_in_progress",
    "classification": "app",
    "subsystem": "can-dispatch",
    "recon_priority": "medium",
-   "role": "command permission/precondition check (0x10c-byte scratch; returns 0 if allowed) used by the firmware update command",
+   "role": "fs-stat gate: true iff '/fs/_update' marker exists (update in progress). NOT an auth check. Reconstructed ble/src/vmtp_commands.c.",
    "gap_recovered": true
   },
   {
@@ -782,11 +890,11 @@
   },
   {
    "addr": "0x31944",
-   "name": "audio_play_on_config_event",
+   "name": "od_set_alarm_enabled",
    "classification": "app",
-   "subsystem": "audio-bell",
-   "recon_priority": "low",
-   "role": "Config/setting-change event handler that plays a confirmation sound (type 0xd)."
+   "subsystem": "alarm",
+   "recon_priority": "done",
+   "role": "alarm/setting/enabled (od 0x172) SET: store g_alarm_enabled, persist, echo, play toggle sound. Reconstructed ble/src/od_alarm.c. (was audio_play_on_config_event)"
   },
   {
    "addr": "0x3197c",
@@ -814,11 +922,11 @@
   },
   {
    "addr": "0x3213c",
-   "name": "vm_state_restore_distance",
+   "name": "od_set_welcome",
    "classification": "app",
-   "subsystem": "identity-settings-odo",
-   "recon_priority": "medium",
-   "role": "Restores ODO/ECU distance counters on boot/state change (service-exit path)."
+   "subsystem": "provisioning",
+   "recon_priority": "done",
+   "role": "bike/welcome (od 0x10d) SET: play the welcome cue (actuator_power_domain_enable + audio). Reconstructed ble/src/od_provisioning.c. (was mislabeled vm_state_restore_distance; no xrefs, reached only via the OD table)"
   },
   {
    "addr": "0x32944",
@@ -1028,6 +1136,1006 @@
    "subsystem": "infra",
    "recon_priority": "low",
    "role": "VanMoof log wrapper (module,level,fmt,..) -> vm_log_core; the universal app anchor"
+  },
+  {
+   "addr": "0x776d4",
+   "name": "acl_check",
+   "classification": "app",
+   "subsystem": "ssp2-broker-acl",
+   "recon_priority": "done",
+   "role": "Core ACL test: does an ACL permit (type) on (topic)? allow_all (0xffff) wildcard; else per-type flag bit. Reconstructed ble/src/ssp2_acl.c."
+  },
+  {
+   "addr": "0x552f8",
+   "name": "ssp2_client_up_handler",
+   "classification": "app",
+   "subsystem": "ssp2-broker-acl",
+   "recon_priority": "done",
+   "role": "OEM \"acl_up\". Inbound ACL gate for a BLE/USB client: authentication (0xff00) + role select + link-security, security_updated GET, else acl_check -> broker ingress or -13. ble/src/ssp2_acl.c."
+  },
+  {
+   "addr": "0x777b0",
+   "name": "ssp2_client_down_handler",
+   "classification": "app",
+   "subsystem": "ssp2-broker-acl",
+   "recon_priority": "done",
+   "role": "OEM \"acl_down\". Outbound ACL gate: pass once logged-in + link-secure; before that only PUBLISH on a GET-allowed topic. ble/src/ssp2_acl.c."
+  },
+  {
+   "addr": "0x7773e",
+   "name": "ssp2_publish_security",
+   "classification": "app",
+   "subsystem": "ssp2-broker-acl",
+   "recon_priority": "done",
+   "role": "Publish security_updated (0xff02) = [reached,required] down the response channel. ble/src/ssp2_acl.c."
+  },
+  {
+   "addr": "0x7777c",
+   "name": "ssp2_security_reached",
+   "classification": "app",
+   "subsystem": "ssp2-broker-acl",
+   "recon_priority": "done",
+   "role": "Transport reports reached link-security bits: OR into reached mask, republish, forward to broker cb (layer+0x14). ble/src/ssp2_acl.c."
+  },
+  {
+   "addr": "0x776ae",
+   "name": "ssp2_client_drop_owned",
+   "classification": "app",
+   "subsystem": "ssp2-broker-acl",
+   "recon_priority": "done",
+   "role": "Pre-relogin teardown: session reset + broker drop-owned-topics cb (layer+0x10). ble/src/ssp2_acl.c."
+  },
+  {
+   "addr": "0x77688",
+   "name": "ssp2_client_drop_subs",
+   "classification": "app",
+   "subsystem": "ssp2-broker-acl",
+   "recon_priority": "done",
+   "role": "Pre-relogin teardown: session reset + broker drop-subscriptions cb (layer+0xc). ble/src/ssp2_acl.c."
+  },
+  {
+   "addr": "0x554b4",
+   "name": "app_node_dispatch",
+   "classification": "app",
+   "subsystem": "ssp2-topic-node",
+   "recon_priority": "done",
+   "role": "APP topic node message dispatch: GET/SET via table 0x95620..0x9598c (12B rows), PUBLISH via 0x95458..0x95620 (8B rows). ble/src/ssp2_node.c."
+  },
+  {
+   "addr": "0x555a4",
+   "name": "app_node_attach",
+   "classification": "app",
+   "subsystem": "ssp2-topic-node",
+   "recon_priority": "done",
+   "role": "APP node registration: SUBSCRIBE each publish-table topic, OWN each get/set-table topic, run settings loaders. ble/src/ssp2_node.c."
+  },
+  {
+   "addr": "0x55548",
+   "name": "app_node_detach",
+   "classification": "app",
+   "subsystem": "ssp2-topic-node",
+   "recon_priority": "done",
+   "role": "APP node stop: clear the started/owning flag. ble/src/ssp2_node.c."
+  },
+  {
+   "addr": "0x5567c",
+   "name": "ssp2_broker_recv",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "Broker ingress the ACL up-handler forwards into: reject ACK / GET-with-payload, resolve client + topic->index, stamp envelope, enqueue to the broker thread (broker+0xe0). Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x5599c",
+   "name": "ssp2_broker_thread",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "SSP2 broker routing thread: per-type routing (PUBLISH/SUB/UNSUB/GET/SET/OWN/SYNC) over per-topic subscriber masks (broker+0x19c) and owner table (broker+0x2b0); feeds a task watchdog. Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x54790",
+   "name": "ssp2_topic_to_index",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "Linear topic-id -> dictionary index (g_ssp2_topic_table @0x80514, 0x8a entries), -1 if absent. Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x547b0",
+   "name": "ssp2_index_to_topic",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "Dictionary index -> topic id (inverse of ssp2_topic_to_index). Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x7782a",
+   "name": "ssp2_broker_client_index",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "Find the client-table slot (0..15) holding a connection (broker+0xf8), else -EINVAL. Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x77920",
+   "name": "ssp2_broker_deliver",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "Deliver a message to client N via its deliver callback (client+0x18 = the ssp2_acl down-handler); drop the client on -EPIPE/-EDROP. Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x778e0",
+   "name": "ssp2_broker_drop_client",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "Evict client N: clear its subscriber-mask bits (broker+0x19c), release owned topics (broker+0x2b0->0xff), clear synced bit (broker+0x33a), publish presence. Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x77846",
+   "name": "ssp2_broker_drop_notify",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "Announce a dropped client: serialize its 16B meta (+CRC16) as a PUBLISH on presence topic 0x10, enqueue. Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x77a06",
+   "name": "ssp2_broker_set_subscription",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "SUBSCRIBE/UNSUBSCRIBE: set/clear the client's bit in the subscriber mask (broker+0x19c) for the envelope topic + payload topic list; on SUBSCRIBE forward to peers. Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x7795a",
+   "name": "ssp2_broker_forward_to_peers",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "Relay an OWN/SUBSCRIBE control message to every other synced client (broker+0x33a mask). Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x557a8",
+   "name": "ssp2_broker_sync_ack",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "done",
+   "role": "After a client's SYNC, build + deliver a SYNC (type 7) reply carrying the ack flag. Reconstructed ble/src/ssp2_broker.c."
+  },
+  {
+   "addr": "0x77cfc",
+   "name": "ssp2_msg_alloc",
+   "classification": "app",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "extern",
+   "role": "SSP2 control-message constructor: ble_pkt_buf_alloc + byte0 = type|qos<<3, topic at +1. Args (pool,topic,type,qos). Was mislabeled aem_event_alloc. Externed by ssp2_node.c / ssp2_broker.c."
+  },
+  {
+   "addr": "0x55564",
+   "name": "app_node_submit",
+   "classification": "app",
+   "subsystem": "ssp2-topic-node",
+   "recon_priority": "extern",
+   "role": "Submit an SSP2 message through the APP node's broker client (node+0x1c, deliver +0x18), gated on the node started flag (+0x21); frees on completion. Was mislabeled aem_event_submit. Externed by ssp2_node.c."
+  },
+  {
+   "addr": "0x5661c",
+   "name": "ble_pkt_buf_free",
+   "classification": "glue",
+   "subsystem": "ssp2-broker",
+   "recon_priority": "extern",
+   "role": "Unref/free an SSP2 message buffer: decrement refcount, free msg-8 (the 8-byte queue envelope). Externed by ssp2_broker.c."
+  },
+  {
+   "addr": "0x31884",
+   "name": "od_get_alarm_enabled",
+   "classification": "app",
+   "subsystem": "alarm",
+   "recon_priority": "done",
+   "role": "alarm/setting/enabled (od 0x172) GET: publish g_alarm_enabled (@0x20003102). Reconstructed ble/src/od_alarm.c."
+  },
+  {
+   "addr": "0x28d94",
+   "name": "od_get_alarm_sensitivity",
+   "classification": "app",
+   "subsystem": "alarm",
+   "recon_priority": "done",
+   "role": "alarm/setting/sensitivity (od 0x171) GET: publish u16 g_alarm_sensitivity (@0x200030e4). Reconstructed ble/src/od_alarm.c."
+  },
+  {
+   "addr": "0x28e00",
+   "name": "od_set_alarm_sensitivity",
+   "classification": "app",
+   "subsystem": "alarm",
+   "recon_priority": "done",
+   "role": "alarm/setting/sensitivity (od 0x171) SET: store u16, apply to motion sensor (alarm_sensor_apply), persist, echo, sound. Reconstructed ble/src/od_alarm.c."
+  },
+  {
+   "addr": "0x318ac",
+   "name": "od_get_alarm_event",
+   "classification": "app",
+   "subsystem": "alarm",
+   "recon_priority": "done",
+   "role": "alarm/event (od 0x170) GET: publish the 9-byte event record (@0x200135b6). Reconstructed ble/src/od_alarm.c."
+  },
+  {
+   "addr": "0x318c8",
+   "name": "od_get_alarm_stolen",
+   "classification": "app",
+   "subsystem": "alarm",
+   "recon_priority": "done",
+   "role": "alarm/stolen (od 0x176) GET: publish g_alarm_stolen (@0x200135b5). Reconstructed ble/src/od_alarm.c."
+  },
+  {
+   "addr": "0x6d4e2",
+   "name": "od_set_alarm_stolen",
+   "classification": "app",
+   "subsystem": "alarm",
+   "recon_priority": "done",
+   "role": "alarm/stolen (od 0x176) SET: alarm_stolen_set(req[5]) (also disables FMNA) + echo. Reconstructed ble/src/od_alarm.c."
+  },
+  {
+   "addr": "0x6d4fa",
+   "name": "od_set_alarm_snooze",
+   "classification": "app",
+   "subsystem": "alarm",
+   "recon_priority": "done",
+   "role": "alarm/action/snooze (od 0x175) SET: inactivity_timer_set(secs) + clear_event_and_sleep. Reconstructed ble/src/od_alarm.c."
+  },
+  {
+   "addr": "0x6d4be",
+   "name": "od_build_publish",
+   "classification": "app",
+   "subsystem": "od-dispatch",
+   "recon_priority": "extern",
+   "role": "Shared OD getter helper: ssp2_msg_alloc(len,topic,PUBLISH) + copy data to payload. Externed by od_alarm.c."
+  },
+  {
+   "addr": "0x38234",
+   "name": "settings_store",
+   "classification": "glue",
+   "subsystem": "settings",
+   "recon_priority": "extern",
+   "role": "Settings backend write: lock, backend vtable[2](handle,area,data,len), unlock; -2 if no backend. Shared persistence helper."
+  },
+  {
+   "addr": "0x319f8",
+   "name": "inactivity_timer_set",
+   "classification": "app",
+   "subsystem": "power-sleep",
+   "recon_priority": "extern",
+   "role": "Arm (secs>0) or cancel (0) the shared auto-sleep timer; stop any active sound. Shared: elock, power-on, alarm snooze."
+  },
+  {
+   "addr": "0x31a50",
+   "name": "clear_event_and_sleep",
+   "classification": "app",
+   "subsystem": "power-sleep",
+   "recon_priority": "extern",
+   "role": "Clear the 9-byte event record (0x200135b6), cancel the timer, power off (ps_power_off_request 4) if not charging. Shared sleep path."
+  },
+  {
+   "addr": "0x5cb58",
+   "name": "alarm_sensor_apply",
+   "classification": "app",
+   "subsystem": "alarm",
+   "recon_priority": "extern",
+   "role": "Push the alarm sensitivity (lo,hi) to the motion sensor as a config record (type 0x101) via its device write; logs on failure."
+  },
+  {
+   "addr": "0x33744",
+   "name": "od_get_fmna_version",
+   "classification": "app",
+   "subsystem": "fmna",
+   "recon_priority": "done",
+   "role": "fmna/version (od 0x279) GET: publish [version code u16=5][256-byte FMNA version descriptor]. Reconstructed ble/src/od_fmna.c."
+  },
+  {
+   "addr": "0x336f4",
+   "name": "od_get_fmna_enabled",
+   "classification": "app",
+   "subsystem": "fmna",
+   "recon_priority": "done",
+   "role": "fmna/setting/enabled (od 0x281) GET: publish (g_fmna_enabled @0x200135e3 == 1). Reconstructed ble/src/od_fmna.c."
+  },
+  {
+   "addr": "0x33d38",
+   "name": "od_set_fmna_enabled",
+   "classification": "app",
+   "subsystem": "fmna",
+   "recon_priority": "done",
+   "role": "fmna/setting/enabled (od 0x281) SET: if initialised (!=0xff) fmna_set_enabled(req[5]!=0) + echo. Reconstructed ble/src/od_fmna.c."
+  },
+  {
+   "addr": "0x33674",
+   "name": "od_set_fmna_factory_reset",
+   "classification": "app",
+   "subsystem": "fmna",
+   "recon_priority": "done",
+   "role": "fmna/action/factory_reset (od 0x283) SET: if enabled and reset guard clear, fmna_factory_reset. Reconstructed ble/src/od_fmna.c."
+  },
+  {
+   "addr": "0x33720",
+   "name": "od_get_fmna_feature_enabled",
+   "classification": "app",
+   "subsystem": "fmna",
+   "recon_priority": "done",
+   "role": "fmna/feature/enabled (od 0x284) GET: publish g_fmna_enabled; alias of the 0x281 flag. Reconstructed ble/src/od_fmna.c."
+  },
+  {
+   "addr": "0x6d5bc",
+   "name": "od_set_fmna_feature_enabled",
+   "classification": "app",
+   "subsystem": "fmna",
+   "recon_priority": "done",
+   "role": "fmna/feature/enabled (od 0x284) SET: fmna_set_enabled((int8_t)req[5]) + echo; same action as the 0x281 setter. Reconstructed ble/src/od_fmna.c."
+  },
+  {
+   "addr": "0x33ce4",
+   "name": "fmna_set_enabled",
+   "classification": "app",
+   "subsystem": "fmna",
+   "recon_priority": "done",
+   "role": "Store g_fmna_enabled, persist (fmna_en), enable (fmna_app_enable) / disable (fmna_app_disable) the FMNA app, play findmy_enabled/disabled sound. Shared by the 0x281/0x284 setters. Reconstructed ble/src/od_fmna.c."
+  },
+  {
+   "addr": "0x62538",
+   "name": "fmna_factory_reset",
+   "classification": "app",
+   "subsystem": "fmna",
+   "recon_priority": "done",
+   "role": "Unpair/factory-reset; refused in stolen mode (-EACCES). Else fmna_reset_prepare (0x38500) + fmna_reset_commit (0x61ee0). Reconstructed ble/src/od_fmna.c."
+  },
+  {
+   "addr": "0x6d586",
+   "name": "od_build_publish2",
+   "classification": "app",
+   "subsystem": "od-dispatch",
+   "recon_priority": "extern",
+   "role": "Byte-identical twin of od_build_publish (0x6d4be) the FMNA getters call: ssp2_msg_alloc(len,topic,PUBLISH) + copy data. Externed by od_fmna.c."
+  },
+  {
+   "addr": "0x6d5aa",
+   "name": "fmna_app_disable",
+   "classification": "glue",
+   "subsystem": "fmna",
+   "recon_priority": "extern",
+   "role": "Disable the FMNA app (0x62588) then refresh published state (app_fmna_app_state_get). Called by fmna_set_enabled; externed by od_fmna.c."
+  },
+  {
+   "addr": "0x6cafe",
+   "name": "od_battery_info_request",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Shared handler for power/battery cell/health/lifetime/info_request (od 0x226/0x227/0x228/0x22b): publish the battery state blob via ps_publish_state_evt2(0x40). Reconstructed ble/src/od_battery.c."
+  },
+  {
+   "addr": "0x2a70c",
+   "name": "od_get_battery_app_soc",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "power/battery/app_soc (od 0x22a) GET: publish g_batt_app_soc (@0x200030e7) as 4 bytes. Reconstructed ble/src/od_battery.c."
+  },
+  {
+   "addr": "0x28ee8",
+   "name": "od_get_battery_max_charge_soc",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "power/battery/max_charge_soc (od 0x22d) GET: publish the max-charge-% limit (g_batt_mgmt+0x58, @0x2000a188). Reconstructed ble/src/od_battery.c."
+  },
+  {
+   "addr": "0x28f10",
+   "name": "od_set_battery_max_charge_soc",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "power/battery/max_charge_soc (od 0x22d) SET: validate 0..100, store at g_batt_mgmt+0x58, echo, play setting-saved sound (play_setting_saved 0x267d8). Reconstructed ble/src/od_battery.c."
+  },
+  {
+   "addr": "0x2a938",
+   "name": "od_charger_info_request",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "power/charger/info_request (od 0x24b) GET: send an OD info-request to the charger over CAN (vm_can_od_send 0x79b92), not a local publish. Reconstructed ble/src/od_battery.c."
+  },
+  {
+   "addr": "0x6c9d6",
+   "name": "od_build_publish3",
+   "classification": "app",
+   "subsystem": "od-dispatch",
+   "recon_priority": "extern",
+   "role": "NULL-tolerant twin of od_build_publish (0x6d4be): ssp2_msg_alloc(len,topic,PUBLISH) + copy data when non-NULL. Externed by od_battery.c."
+  },
+  {
+   "addr": "0x6cd5c",
+   "name": "od_set_dtc",
+   "classification": "app",
+   "subsystem": "dtc",
+   "recon_priority": "done",
+   "role": "bike/dtc (od 0x102) SET: payload[2]==1 inject the DTC (dtc_set), else forward the u16 OD object over CAN (ps_canbus_od_send). Reconstructed ble/src/od_dtc.c."
+  },
+  {
+   "addr": "0x2cdb0",
+   "name": "od_get_dtc_list",
+   "classification": "app",
+   "subsystem": "dtc",
+   "recon_priority": "done",
+   "role": "bike/dtc_list (od 0x103) GET: enumerate g_dtc_container (@0x200021ac) into [count:2][<=127 u16 codes:254][overflow:2] and publish; >127 -> count 0x80 + 0xff00 trailer. Reconstructed ble/src/od_dtc.c."
+  },
+  {
+   "addr": "0x2cd80",
+   "name": "od_query_dtc",
+   "classification": "app",
+   "subsystem": "dtc",
+   "recon_priority": "done",
+   "role": "bike/dtc_list (od 0x103) SET: look up one DTC by 32-bit code (container vtable+0x10), publish its detail via dtc_publish_one. Reconstructed ble/src/od_dtc.c."
+  },
+  {
+   "addr": "0x6cd70",
+   "name": "od_clear_dtc",
+   "classification": "app",
+   "subsystem": "dtc",
+   "recon_priority": "done",
+   "role": "bike/dtc_clear (od 0x104) SET: dtc_clear_all (0x2cf34) then echo the empty list via od_get_dtc_list. Reconstructed ble/src/od_dtc.c."
+  },
+  {
+   "addr": "0x6ccce",
+   "name": "dtc_publish_one",
+   "classification": "app",
+   "subsystem": "dtc",
+   "recon_priority": "done",
+   "role": "Publish one DTC's detail on topic 0x102: 13-byte [code:2][rec[6]:1][rec[4..5]:2][rec[0..3]:4][0:4] from the 12-byte container record. Reconstructed ble/src/od_dtc.c."
+  },
+  {
+   "addr": "0x2cf34",
+   "name": "dtc_clear_all",
+   "classification": "app",
+   "subsystem": "dtc",
+   "recon_priority": "extern",
+   "role": "Clear every active DTC in the container. Called by od_clear_dtc; externed by od_dtc.c."
+  },
+  {
+   "addr": "0x30e48",
+   "name": "od_get_anim_colors",
+   "classification": "app",
+   "subsystem": "animation",
+   "recon_priority": "done",
+   "role": "animation/colors (od 0x151) GET: publish the 16-byte colour config (g_anim_colors @0x200021c0, 4 x u32). Reconstructed ble/src/od_animation.c."
+  },
+  {
+   "addr": "0x30e80",
+   "name": "od_set_anim_colors",
+   "classification": "app",
+   "subsystem": "animation",
+   "recon_priority": "done",
+   "role": "animation/colors (od 0x151) SET: store 4 colour words, persist (settings_write_key 0x574c8), echo. Reconstructed ble/src/od_animation.c."
+  },
+  {
+   "addr": "0x30eec",
+   "name": "od_set_anim_handlebar",
+   "classification": "app",
+   "subsystem": "animation",
+   "recon_priority": "done",
+   "role": "animation/handlebar (od 0x150) SET: upload an LED animation to the handlebar over CAN (power on, clear frame, stream 8-byte frames via vm_can_od_send, play via od_read_request, power off). Reconstructed ble/src/od_animation.c."
+  },
+  {
+   "addr": "0x317cc",
+   "name": "od_set_unlock_code",
+   "classification": "app",
+   "subsystem": "backup-unlock",
+   "recon_priority": "done",
+   "role": "lock/setting/code (od 0x162) SET: backup_unlock_store_code(req code), on success echo (backup_unlock_publish_event) + play /audio/12_setting.wav. Reconstructed ble/src/backup_unlock.c."
+  },
+  {
+   "addr": "0x79b92",
+   "name": "vm_can_od_send",
+   "classification": "glue",
+   "subsystem": "can-od",
+   "recon_priority": "done",
+   "role": "Send one OD object over a CAN channel (type-2 only, via vmtp_can_od_tx; -EINVAL otherwise). Shared by od_charger_info_request and od_set_anim_handlebar. Reconstructed ble/src/vmtp_can_od.c."
+  },
+  {
+   "addr": "0x574c8",
+   "name": "settings_write_key",
+   "classification": "glue",
+   "subsystem": "settings",
+   "recon_priority": "extern",
+   "role": "Transaction-based settings write (key, data, len<0x29): open/begin(tag 0x52)/write/commit. -EINVAL if len>=0x29. Externed by od_animation.c."
+  },
+  {
+   "addr": "0x6c638",
+   "name": "od_get_ride_assist",
+   "classification": "app",
+   "subsystem": "ride",
+   "recon_priority": "done",
+   "role": "ride/assist (od 0x110) GET: publish g_ride_assist (@0x200030e2, 0..4); clears the response qos/retain bits. Reconstructed ble/src/od_ride.c."
+  },
+  {
+   "addr": "0x6c66c",
+   "name": "od_set_ride_assist",
+   "classification": "app",
+   "subsystem": "ride",
+   "recon_priority": "done",
+   "role": "ride/assist (od 0x110) SET: level 0..4, store, apply (ride_assist_apply 0x26ca8), echo with retain bit set. Reconstructed ble/src/od_ride.c."
+  },
+  {
+   "addr": "0x326f0",
+   "name": "od_get_range_params",
+   "classification": "app",
+   "subsystem": "ride",
+   "recon_priority": "done",
+   "role": "ride/range_estimator_params (od 0x11a) GET: publish the 40-byte (10 x u32) EMA param block (g_range_params @0x200fee4). Reconstructed ble/src/od_ride.c."
+  },
+  {
+   "addr": "0x32768",
+   "name": "od_set_range_params",
+   "classification": "app",
+   "subsystem": "ride",
+   "recon_priority": "done",
+   "role": "ride/range_estimator_params (od 0x11a) SET: store 40 bytes, recompute (range_params_apply 0x32748), play setting-saved sound. Reconstructed ble/src/od_ride.c."
+  },
+  {
+   "addr": "0x6c614",
+   "name": "od_build_publish4",
+   "classification": "app",
+   "subsystem": "od-dispatch",
+   "recon_priority": "extern",
+   "role": "4th byte-identical twin of od_build_publish: ssp2_msg_alloc(len,topic,PUBLISH) + copy data. Externed by od_ride.c."
+  },
+  {
+   "addr": "0x26ca8",
+   "name": "ride_assist_apply",
+   "classification": "app",
+   "subsystem": "ride",
+   "recon_priority": "extern",
+   "role": "Push the new pedal-assist level (g_ride_assist) downstream. Externed by od_ride.c."
+  },
+  {
+   "addr": "0x32748",
+   "name": "range_params_apply",
+   "classification": "app",
+   "subsystem": "ride",
+   "recon_priority": "extern",
+   "role": "Recompute the EMA range estimator from g_range_params. Externed by od_ride.c."
+  },
+  {
+   "addr": "0x267d8",
+   "name": "play_setting_saved",
+   "classification": "app",
+   "subsystem": "audio",
+   "recon_priority": "extern",
+   "role": "Play the generic 'setting saved' confirmation sound (audio_play). Shared by ride/range_estimator_params and power/battery/max_charge_soc writes. (was mislabeled batt_max_charge_soc_apply)"
+  },
+  {
+   "addr": "0x6cc38",
+   "name": "od_get_ambient_light",
+   "classification": "app",
+   "subsystem": "sensors",
+   "recon_priority": "done",
+   "role": "ambient_sensor/light (od 0x13a) GET: read the light sensor (ambient_light_read 0x2b798), scale (0x7b606), publish (on success). Reconstructed ble/src/od_misc.c."
+  },
+  {
+   "addr": "0x6cc6c",
+   "name": "od_get_ambient_temp",
+   "classification": "app",
+   "subsystem": "sensors",
+   "recon_priority": "done",
+   "role": "ambient_sensor/temperature (od 0x13b) GET: publish ps_charge_readiness as the temperature word. Reconstructed ble/src/od_misc.c."
+  },
+  {
+   "addr": "0x6c816",
+   "name": "od_get_elock_state",
+   "classification": "app",
+   "subsystem": "elock",
+   "recon_priority": "done",
+   "role": "elock/state (od 0x16a) GET: no-op stub (elock state is published from elock_report.c). Reconstructed ble/src/od_misc.c."
+  },
+  {
+   "addr": "0x28558",
+   "name": "od_get_lock_state",
+   "classification": "app",
+   "subsystem": "elock",
+   "recon_priority": "done",
+   "role": "lock/state (od 0x160) GET: publish g_lock_state (@0x20013226). Reconstructed ble/src/od_misc.c."
+  },
+  {
+   "addr": "0x6c85a",
+   "name": "od_set_lock_state",
+   "classification": "app",
+   "subsystem": "elock",
+   "recon_priority": "done",
+   "role": "lock/state (od 0x160) SET: elock_report_lock_state(req[5]); on unlock, pack an uptime timestamp into the unlock-event buffer and send it over the elock CAN channel (od_read_request). Reconstructed ble/src/od_misc.c."
+  },
+  {
+   "addr": "0x26920",
+   "name": "od_get_bell",
+   "classification": "app",
+   "subsystem": "audio",
+   "recon_priority": "done",
+   "role": "sound/setting/bell + bell2 (od 0x142/0x143) GET: publish the selected bell index (g_bell_indices @0x200131de) on the request topic. Reconstructed ble/src/od_misc.c."
+  },
+  {
+   "addr": "0x6c5a8",
+   "name": "od_set_bell",
+   "classification": "app",
+   "subsystem": "audio",
+   "recon_priority": "done",
+   "role": "sound/setting/bell + bell2 (od 0x142/0x143) SET: audio_set_bell_index(which, req[5]); on success echo + preview (audio_play_current_bell). Reconstructed ble/src/od_misc.c."
+  },
+  {
+   "addr": "0x6c818",
+   "name": "od_build_publish5",
+   "classification": "app",
+   "subsystem": "od-dispatch",
+   "recon_priority": "extern",
+   "role": "5th byte-identical twin of od_build_publish: ssp2_msg_alloc(len,topic,PUBLISH) + copy data. Externed by od_misc.c."
+  },
+  {
+   "addr": "0x2b798",
+   "name": "ambient_light_read",
+   "classification": "app",
+   "subsystem": "sensors",
+   "recon_priority": "extern",
+   "role": "Read the ambient light sensor into a u32, return status. Externed by od_misc.c (scaled by 0x7b606)."
+  },
+  {
+   "addr": "0x64484",
+   "name": "uptime_ticks",
+   "classification": "vendor",
+   "subsystem": "zephyr",
+   "recon_priority": "extern",
+   "role": "Read the 64-bit system uptime tick counter (Zephyr, base-priority guarded). Used by od_set_lock_state for the unlock timestamp."
+  },
+  {
+   "addr": "0x2d0c4",
+   "name": "od_get_light_state",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "light/state (od 0x130) GET: publish the 4-byte light state (g_light_state @0x200132ce). Reconstructed ble/src/od_light.c. (was od_get_config_0x130)"
+  },
+  {
+   "addr": "0x2d0e0",
+   "name": "od_get_light_mode",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "light/setting/mode (od 0x131) GET: publish u16 g_light_mode (@0x200030ed). Reconstructed ble/src/od_light.c."
+  },
+  {
+   "addr": "0x2d29c",
+   "name": "od_set_light_mode",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "light/setting/mode (od 0x131) SET: store g_light_mode, apply via light engine (0x2b864/0x2d238/0x2d118), echo, play setting-saved. Reconstructed ble/src/od_light.c. (was od_set_config_0x131)"
+  },
+  {
+   "addr": "0x2d0fc",
+   "name": "od_get_light_thresholds",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "light/setting/thresholds (od 0x132) GET: publish the 4-byte day/night thresholds (g_light_thresholds @0x200030e9). Reconstructed ble/src/od_light.c."
+  },
+  {
+   "addr": "0x2d2c4",
+   "name": "od_set_light_thresholds",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "light/setting/thresholds (od 0x132) SET: store, apply, persist (settings_write_key), echo, play setting-saved. Reconstructed ble/src/od_light.c."
+  },
+  {
+   "addr": "0x6cd98",
+   "name": "od_build_publish6",
+   "classification": "app",
+   "subsystem": "od-dispatch",
+   "recon_priority": "extern",
+   "role": "6th byte-identical twin of od_build_publish: ssp2_msg_alloc(len,topic,PUBLISH) + copy data. Externed by od_light.c."
+  },
+  {
+   "addr": "0x305b4",
+   "name": "od_get_fmna_provisioning",
+   "classification": "app",
+   "subsystem": "provisioning",
+   "recon_priority": "done",
+   "role": "provisioning/apple_fmna (od 0x36) GET: publish the provisioning state byte ((flag^1)<<1 on read, else 2). Reconstructed ble/src/od_provisioning.c."
+  },
+  {
+   "addr": "0x305fc",
+   "name": "od_set_fmna_provisioning",
+   "classification": "app",
+   "subsystem": "provisioning",
+   "recon_priority": "done",
+   "role": "provisioning/apple_fmna (od 0x36) SET: validate + save the Apple Find My UUID (fmna_provisioning_998, 16B), token (_999, padded 1024B), optional serial (_997, 16B); publish 0/1. Reconstructed ble/src/od_provisioning.c."
+  },
+  {
+   "addr": "0x31ddc",
+   "name": "od_set_factory_reset",
+   "classification": "app",
+   "subsystem": "provisioning",
+   "recon_priority": "done",
+   "role": "factory/reset (od 0x37) SET: on confirm 1, wipe settings (0x57538), user state (0x2daf4), DTCs, FMNA, then schedule the reset work (work_submit 0x636b4). Reconstructed ble/src/od_provisioning.c."
+  },
+  {
+   "addr": "0x580d0",
+   "name": "od_set_ftp_command",
+   "classification": "app",
+   "subsystem": "ftp",
+   "recon_priority": "done",
+   "role": "ftp/command (od 0x004) SET: FTP command router - select transport by name (INTERNAL via memcmp 0x7b438) into g_ftp_ctx+0x58, dispatch opcode payload[0] to the transport vtable; opcode 0 resets/closes. Reconstructed ble/src/od_ftp.c."
+  },
+  {
+   "addr": "0x58288",
+   "name": "od_set_ftp_data",
+   "classification": "app",
+   "subsystem": "ftp",
+   "recon_priority": "done",
+   "role": "ftp/data (od 0x005) SET: run the open transport's data op (vtable slot 6, +0x18) on the chunk; log when no transfer open. Reconstructed ble/src/od_ftp.c."
+  },
+  {
+   "addr": "0x57390",
+   "name": "od_set_ble_log",
+   "classification": "app",
+   "subsystem": "ftp",
+   "recon_priority": "done",
+   "role": "ble/log (od 0x006) SET: enable/disable the BLE debug log (g_ble_log_enable @0x20013998); enabling resets the log buffer. Reconstructed ble/src/od_ftp.c."
+  },
+  {
+   "addr": "0x7b438",
+   "name": "ble_strncmp",
+   "classification": "vendor",
+   "subsystem": "libc",
+   "recon_priority": "extern",
+   "role": "Bounded byte compare (strncmp): up to n bytes, stop at mismatch/NUL, return a[i]-b[i]. Used by od_set_ftp_command and backup_unlock_verify. (backup_unlock.c had mislabeled it record_field_get; corrected)"
+  },
+  {
+   "addr": "0x79cb4",
+   "name": "vmtp_can_rx_thread",
+   "classification": "app",
+   "subsystem": "can-od",
+   "recon_priority": "done",
+   "role": "vm CAN OD receive loop (ble ECU = CAN master): block on RX msgq (ctx+0xc48), dispatch each frame to vmtp_can_od_rx, bump rx count, run vmtp_can_od_tick. Reconstructed ble/src/vmtp_can_rx.c."
+  },
+  {
+   "addr": "0x5db08",
+   "name": "vmtp_can_od_rx",
+   "classification": "app",
+   "subsystem": "can-od",
+   "recon_priority": "done",
+   "role": "vm CAN OD receive dispatcher: decode 29-bit id ([28:21] class, [20:13] node, [12:5] object, [4:0] seq/multi-frame), match reassembly slot (ctx+8) + object registry (0x5dcec), single/multi-frame reassemble, dispatch handler. Reconstructed (disassembly-verified) ble/src/vmtp_can_od.c."
+  },
+  {
+   "addr": "0x79a8e",
+   "name": "vmtp_can_od_tx",
+   "classification": "app",
+   "subsystem": "can-od",
+   "recon_priority": "done",
+   "role": "vm CAN OD frame sender: encode the 29-bit id (class<<21|node<<13|object<<5|flag<<4|seq) from the header/registry, send via the CAN TX callback (ctx+4); len<9 one frame else fragment into 8-byte frames with incrementing sequence. Reconstructed ble/src/vmtp_can_od.c."
+  },
+  {
+   "addr": "0x79c14",
+   "name": "vmtp_can_od_tick",
+   "classification": "app",
+   "subsystem": "can-od",
+   "recon_priority": "done",
+   "role": "vm CAN OD reassembly/transfer timeout service: walk the slot table, resend (retries, vmtp_can_od_tx) or fail (vmtp_can_od_slot_fail, -0x74) slots past their deadline. Reconstructed ble/src/vmtp_can_od.c."
+  },
+  {
+   "addr": "0x79a54",
+   "name": "vmtp_can_od_slot_alloc",
+   "classification": "app",
+   "subsystem": "can-od",
+   "recon_priority": "done",
+   "role": "Allocate a free transfer/reassembly slot (ctx+8, 0x20 x 0x5c): bind the object (slot+0), copy retry config (slot+0x4c), arm deadline (slot+0x50). Reconstructed ble/src/vmtp_can_od.c."
+  },
+  {
+   "addr": "0x79a2e",
+   "name": "vmtp_can_od_slot_fail",
+   "classification": "app",
+   "subsystem": "can-od",
+   "recon_priority": "done",
+   "role": "Complete a transfer slot with an error: invoke the completion callback (slot+0x54) if set, then free the slot. Reconstructed ble/src/vmtp_can_od.c."
+  },
+  {
+   "addr": "0x2a7cc",
+   "name": "batt_od_rx_status",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Battery CAN OD RX bridge (class 0xA4 node 0x05 -> SSP2 0x221): normalise the pack sample (batt_record_process), recompute app SOC ((raw-2) scaled 0..100), store+log+refresh on change, republish raw on 0x221. Reconstructed ble/src/batt_od_rx.c."
+  },
+  {
+   "addr": "0x6ca34",
+   "name": "batt_od_rx_pack",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Battery CAN OD RX bridge (0xA4/0x07 -> SSP2 0x222): byte-swap the measurement into a record (batt_record_process), republish raw on 0x222. Reconstructed ble/src/batt_od_rx.c."
+  },
+  {
+   "addr": "0x6ca9e",
+   "name": "batt_od_rx_cell",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Battery CAN OD RX bridge (0xA4/0x09 -> SSP2 0x226 power/battery/cell): length-checked (0x1a) pass-through, -EINVAL otherwise. Reconstructed ble/src/batt_od_rx.c."
+  },
+  {
+   "addr": "0x6cabe",
+   "name": "batt_od_rx_health",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Battery CAN OD RX bridge (0xA4/0x0A -> SSP2 0x227 power/battery/health): length-checked (8) pass-through, -EINVAL otherwise. Reconstructed ble/src/batt_od_rx.c."
+  },
+  {
+   "addr": "0x6cade",
+   "name": "batt_od_rx_lifetime",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Battery CAN OD RX bridge (0xA4/0x0B -> SSP2 0x228 power/battery/lifetime): length-checked (0xd) pass-through, -EINVAL otherwise. Reconstructed ble/src/batt_od_rx.c."
+  },
+  {
+   "addr": "0x6c9fc",
+   "name": "batt_od_rx_0x223",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Battery CAN OD RX bridge (0xA4/0x06 -> SSP2 0x223): record a u16 field (batt_record_process), republish raw. Reconstructed ble/src/batt_od_rx.c."
+  },
+  {
+   "addr": "0x6ca7e",
+   "name": "batt_od_rx_0x225",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Battery CAN OD RX bridge (0xA4/0x08 -> SSP2 0x225): length-checked (8) pass-through, -EINVAL otherwise. Reconstructed ble/src/batt_od_rx.c."
+  },
+  {
+   "addr": "0x2a638",
+   "name": "batt_od_rx_status_a",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Primary battery status/fault RX (0xA4/0x03 -> SSP2 0x220 + 0x22c): re-arm comms watchdog, record type-6 sample, publish [counter,byte] on 0x22c, DTC bit-deltas (class 0xa4, bases 0x20..0x40), store, republish raw. Reconstructed ble/src/batt_od_rx.c."
+  },
+  {
+   "addr": "0x2a734",
+   "name": "batt_od_rx_status_b",
+   "classification": "app",
+   "subsystem": "battery",
+   "recon_priority": "done",
+   "role": "Secondary battery status/fault RX (0xA4/0x04 -> SSP2 0x224): record type-8 sample, DTC bit-deltas (class 0xa4, bases 0..0x18), store, republish raw. Reconstructed ble/src/batt_od_rx.c."
+  },
+  {
+   "addr": "0x2bb00",
+   "name": "device_serial_store",
+   "classification": "app",
+   "subsystem": "device",
+   "recon_priority": "done",
+   "role": "Device-serial dictionary (shared 0xA4/0xA7/0x00 node 0x87): on ok match a device of 9 by id and store its 0x0d-byte serial if changed (dirty flag + work_submit); on error log 'Unable to get serial for device %d'. Reconstructed ble/src/device_serial.c (was mislabeled batt_pack_record_write)."
+  },
+  {
+   "addr": "0x636b4",
+   "name": "work_submit",
+   "classification": "glue",
+   "subsystem": "zephyr",
+   "recon_priority": "extern",
+   "role": "Submit a work item to the system queue (wrapper over 0x7aa38). Used by factory-reset and device_serial_store. Was mislabeled sys_reboot in od_provisioning.c; corrected."
+  },
+  {
+   "addr": "0x6cb5c",
+   "name": "charger_od_rx_0x241",
+   "classification": "app",
+   "subsystem": "charger",
+   "recon_priority": "done",
+   "role": "Charger CAN OD RX bridge (0xA7/0x12 -> SSP2 0x241): record two u32 fields (type 0x0b) via batt_record_process, republish raw (8). Reconstructed ble/src/charger_od_rx.c."
+  },
+  {
+   "addr": "0x2a964",
+   "name": "charger_od_rx_status",
+   "classification": "app",
+   "subsystem": "charger",
+   "recon_priority": "done",
+   "role": "Charger status/fault RX (0xA7/0x11 -> SSP2 0x24a + 0x240): len-6 check, record type-0x0a sample, re-arm watchdog, publish [counter,0] on 0x24a, DTC bit-deltas (class 0xa7, bases 0/8), store, republish raw. Reconstructed ble/src/charger_od_rx.c."
+  },
+  {
+   "addr": "0x6cb36",
+   "name": "od_build_publish_g",
+   "classification": "app",
+   "subsystem": "ssp2",
+   "recon_priority": "extern",
+   "role": "od_build_publish twin (cf 0x6c9d6): ssp2_msg_alloc(len, topic, PUBLISH) + copy to msg+5. Used by the charger OD RX handlers; extern in ble/src/charger_od_rx.c."
+  },
+  {
+   "addr": "0x6cd8e",
+   "name": "frontlight_od_rx_refresh",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "Frontlight CAN OD RX trigger (0xC4/0x0A): invoke light_state_refresh, return 0. Reconstructed ble/src/light_control.c."
+  },
+  {
+   "addr": "0x2d060",
+   "name": "light_state_refresh",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "Mirror the current brightness (g_light_state[0]) to the front (0x95be4) and rear (0x95fbc) light OD objects via od_read_request; sends 0 when mirroring disabled or level 0. Reconstructed ble/src/light_control.c."
+  },
+  {
+   "addr": "0x26fbc",
+   "name": "handlebar_button_rx",
+   "classification": "app",
+   "subsystem": "handlebar",
+   "recon_priority": "done",
+   "role": "Handlebar button handler (CAN 0xC0/0x08 -> SSP2 0x190): press arms a per-button stuck-detection timer (4x0x38 slot table @ 0x20009b38), release stops it and clears a latched stuck (log + ps_canbus_od_send), always publishes [id,event,value]. Reconstructed ble/src/handlebar_od_rx.c."
+  },
+  {
+   "addr": "0x272cc",
+   "name": "handlebar_mode_get",
+   "classification": "app",
+   "subsystem": "handlebar",
+   "recon_priority": "extern",
+   "role": "Return the handlebar input-mode byte (*DAT_272d4); gates the button 2/3 chord in handlebar_button_rx. Extern in ble/src/handlebar_od_rx.c."
+  },
+  {
+   "addr": "0x637f8",
+   "name": "z_add_timeout",
+   "classification": "vendor",
+   "subsystem": "zephyr",
+   "recon_priority": "extern",
+   "role": "Zephyr kernel: add a timeout to the queue (basepri/ISB, inserts via 0x642c0). Re-arms the battery status comms watchdog; extern in batt_od_rx.c. Vendor, not reconstructed."
+  },
+  {
+   "addr": "0x64594",
+   "name": "k_timer_start_impl",
+   "classification": "vendor",
+   "subsystem": "zephyr",
+   "recon_priority": "extern",
+   "role": "Zephyr kernel: start a timer (store expiry fn/arg at +0x28/+0x2c, insert timeout). Re-arms the charger status comms watchdog; extern in charger_od_rx.c. Vendor, not reconstructed."
+  },
+  {
+   "addr": "0x2d224",
+   "name": "light_mode_set",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "Set the light brightness level: on a change store g_light_state[0] (0x200132ce) and light_state_refresh. Reconstructed ble/src/light_control.c."
+  },
+  {
+   "addr": "0x2d238",
+   "name": "light_auto_update",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "Ambient-lux controller: store lux + hysteresis day/night latch (thresh 0x200030e9), pick level from the rider setting (0x200030ed: 0/1/2/3=auto), light_mode_set, publish 0x130. Reconstructed ble/src/light_control.c."
+  },
+  {
+   "addr": "0x2d36c",
+   "name": "light_sync_enable_set",
+   "classification": "app",
+   "subsystem": "light",
+   "recon_priority": "done",
+   "role": "Set g_light_sync_enabled (0x200132cd) then light_state_refresh. Reconstructed ble/src/light_control.c."
+  },
+  {
+   "addr": "0x2db10",
+   "name": "can_termination_set",
+   "classification": "app",
+   "subsystem": "shell",
+   "recon_priority": "done",
+   "role": "Set internal CAN-bus termination on/off: AEM trace, cache flag (0x20013303), push over CAN OD (can_od_write 0x7b894). Reconstructed ble/src/shell_cmds.c."
   }
  ],
  "command_dispatch": {

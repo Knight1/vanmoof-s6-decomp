@@ -216,16 +216,20 @@ memcmp(msg+8, "<8-byte command name>", min(msg_len@+6, 8)) == 0
 ```
 | addr | name | command | role |
 |---|---|---|---|
-| 0x2ff30 | vmtp_cmd_firmware | **"firmware"** | op1 = trigger update → permission-checked write of **`/fs/firmware.pak`** (else "update in progress"); op4 = firmware path query; op0 = version query; else "command not allowed". So **BLE-driven firmware update** stages the image to `/fs/firmware.pak`. |
-| 0x2ff14 | vmtp_cmd_permission_check | — | precondition/permission check (0x10c-byte scratch; 0 = allowed) used by the firmware-update op |
+| 0x2ff30 | vmtp_cmd_firmware | **"firmware"** (OD `0x1b0` `update/upload`) | op1 = trigger update: refused with "update in progress" while `/fs/_update` exists, else write of **`/fs/firmware.pak`**; op4 = firmware path query; op0 = version query; else "command not allowed". So **BLE-driven firmware update** stages the image to `/fs/firmware.pak`. |
+| 0x2ff14 | vmtp_cmd_permission_check (Ghidra name; really `fw_update_in_progress`) | - | not a permission check: `fs_stat("/fs/_update")` with a 0x10c-byte scratch, true while an update is in progress; used by the firmware-update op. Role-based access is the broker ACL, see `topics.md`. |
 
 **Dispatch tables found.** The command handlers are registered in two rodata tables:
-- **OD/command-id → handler** at **`0x958e0`** — entries keyed by an OD/command id
-  (`0x100`–`0x202`). Confirmed: **`0x10e` → `vmtp_cmd_firmware`** (`0x2ff30`),
+- **OD/command-id -> handler**: the OD GET/SET table at **`0x95620`-`0x9598c`**
+  (see `od-dispatch.md`; topic names in `topics.md`). Confirmed: **`0x1b0`
+  (`update/upload`) -> `vmtp_cmd_firmware`** (`0x2ff30`; not 0x10e, which is
+  `bike/locate`),
   **`0x1b1` → `vmtp_cmd_version`** (`0x2f550`: reports `/fs/version` + the staged
   `/fs/firmware.pak` version), **`0x163` → `vmtp_cmd_elock`** (`0x284b8`: the BLE
   **lock/unlock** command — drives the elock motor, gated on `elock_is_present`).
-- **shell-name → handler** at **`0x95980`** — the Zephyr debug-shell command table.
+- **name -> loader** at **`0x9598c`**: the settings loader table `{name, loader, 0}`
+  (`audio`, `bell`, `btn`, `color_map`, `ema_range_params`, `light_thresholds`,
+  `lights`, `motor`), not the debug-shell command table.
 
 These handlers have no code xref (table-only), so `create_function` at each entry
 recovers them. Recovered this pass (named where decoded, else `*_cmd_h_<addr>` pending
@@ -242,7 +246,12 @@ decode): `vmtp_cmd_version` `0x2f550`, `vmtp_cmd_elock` `0x284b8`, + `vmtp_cmd_h
 | `0x191` | **lock state** | `vmtp_cmd_lockstate_report/_set` `0x282a8`/`0x282cc` | read / write+persist the lock-state byte (set plays an audio cue) |
 | `0x1b1` | **version** | `vmtp_cmd_version` `0x2f550` | report `/fs/version` + staged `/fs/firmware.pak` version |
 | `0x1b2` | **diag** | `vmtp_cmd_diag_report/_log` `0x2f120`/`0x2f6b4` | read the 0x20-byte diag blob / write a diag string |
-| `"firmware"` | **firmware** | `vmtp_cmd_firmware` `0x2ff30` (+ `vmtp_cmd_permission_check` `0x2ff14`) | permission-gated firmware staging → `/fs/firmware.pak` |
+| `0x1b0` (`"firmware"`) | **firmware** | `vmtp_cmd_firmware` `0x2ff30` (+ `fw_update_in_progress` `0x2ff14`) | firmware staging to `/fs/firmware.pak`, refused while an update is in progress |
+
+Topic names for these ids (`topics.md`): `0x163` `lock/touch_unlock`, `0x16b`
+`elock/sensor`, `0x191` `special_button/setting/mode`, `0x1b0` `update/upload`,
+`0x1b1` `update/info`, `0x1b2` `update/install`. The command names above were
+given before the topic dictionary was known and may not match the topic.
 
 The Zephyr **shell** handlers (`ble/src/shell_commands.c`): `audio`, `bell`, `btn`
 (touch-unlock), `color_map` (LED ring RGB), `ema_range_params` (range estimator),
